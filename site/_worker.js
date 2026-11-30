@@ -102,11 +102,6 @@ async function mutate(db, data) {
 
 export default {
     async fetch(request, env) {
-        if (!env.DB) {
-            return new Response("أضيفي ارتباط DB في إعدادات Cloudflare.", {
-                status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
-            });
-        }
         const url = new URL(request.url);
         if (url.pathname !== "/api/notes") {
             if (!["/", "/index.html"].includes(url.pathname)) return new Response(null, { status: 404 });
@@ -116,6 +111,7 @@ export default {
             headers.set("X-Frame-Options", "DENY");
             return new Response(response.body, { status: response.status, headers });
         }
+        if (!env.DB) return json({ error: "قاعدة البيانات غير متاحة." }, 503);
         try {
             if (request.method === "GET") return json(await readState(env.DB));
             if (request.method !== "POST") return json({ error: "طريقة الطلب غير مدعومة." }, 405);
